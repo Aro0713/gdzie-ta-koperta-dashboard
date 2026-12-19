@@ -217,27 +217,15 @@ export default function AppPage() {
         <div className="max-w-xl mx-auto flex flex-col gap-2">
           {/* Belka z logo i przyciskami */}
           <div className="flex items-center justify-between pointer-events-auto gap-2">
-            {/* W PWA standalone: statyczna plakietka, która nie wyrzuca kierowcy z aplikacji; w przeglądarce: link do strony głównej */}
-            {isStandalone ? (
-              <button
-                type="button"
-                onClick={handleUseMyLocation}
-                aria-label="Aplikacja Gdzie Ta Koperta. Kliknij, aby wycentrować pozycję GPS."
-                className="bg-slate-900/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl shadow-lg border border-slate-800 flex items-center gap-2 shrink-0 active:scale-95 transition focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
-              >
-                <span className="font-mono text-sky-400 font-extrabold text-xs tracking-wider" aria-hidden="true">♿ GTK</span>
-                <span className="text-xs font-bold text-slate-100 hidden sm:inline">Gdzie ta koperta?</span>
-              </button>
-            ) : (
-              <Link
-                href="/"
-                aria-label="Wróć do strony głównej Gdzie Ta Koperta"
-                className="bg-slate-900/90 hover:bg-slate-800/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl shadow-lg border border-slate-800 flex items-center gap-2 shrink-0 active:scale-95 transition focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
-              >
-                <span className="font-mono text-sky-400 font-extrabold text-xs tracking-wider" aria-hidden="true">♿ GTK</span>
-                <span className="text-xs font-bold text-slate-100 hidden sm:inline">Gdzie ta koperta?</span>
-              </Link>
-            )}
+            {/* Kliknięcie w plakietkę GTK wraca do strony głównej (zarówno w przeglądarce, jak i w PWA standalone) */}
+            <Link
+              href="/"
+              aria-label="Wróć do strony głównej Gdzie Ta Koperta"
+              className="bg-slate-900/90 hover:bg-slate-800/90 backdrop-blur-md text-white px-3 py-1.5 rounded-xl shadow-lg border border-slate-800 flex items-center gap-2 shrink-0 active:scale-95 transition focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
+            >
+              <span className="font-mono text-sky-400 font-extrabold text-xs tracking-wider" aria-hidden="true">♿ GTK</span>
+              <span className="text-xs font-bold text-slate-100 hidden sm:inline">Gdzie ta koperta?</span>
+            </Link>
 
             <div className="flex items-center gap-2">
               {!isStandalone && (

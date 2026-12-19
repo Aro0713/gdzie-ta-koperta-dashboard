@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import type { SpotDetail } from "@/components/NavigationActionSheet";
 import { compressImage } from "@/lib/imageCompression";
 import { useSwipeDownDismiss } from "@/hooks/useSwipeDownDismiss";
+import { trackEvent } from "@/lib/analytics";
 
 interface ReportIssueModalProps {
   isOpen: boolean;
@@ -66,6 +67,10 @@ export function ReportIssueModal({
 
     const categoryObj = ISSUE_CATEGORIES.find((c) => c.id === selectedCategory);
     const categoryLabel = categoryObj ? categoryObj.label : "Zgłoszenie uwagi";
+    trackEvent("report_issue_submit", {
+      category: selectedCategory,
+      has_photo: Boolean(photoFile),
+    });
 
     try {
       const formData = new FormData();
@@ -89,6 +94,10 @@ export function ReportIssueModal({
         throw new Error(data.error || "Nie udało się zapisać zgłoszenia.");
       }
 
+      trackEvent("report_issue_success", {
+        category: selectedCategory,
+        has_photo: Boolean(photoFile),
+      });
       setIsSuccess(true);
       setTimeout(() => {
         setIsSuccess(false);
@@ -96,6 +105,9 @@ export function ReportIssueModal({
         onClose();
       }, 1500);
     } catch (err: any) {
+      trackEvent("report_issue_error", {
+        category: selectedCategory,
+      });
       setErrorMessage(err.message || "Wystąpił błąd podczas wysyłania. Spróbuj ponownie.");
     } finally {
       setIsSubmitting(false);

@@ -667,10 +667,10 @@ export default function AdminDashboardPage() {
       )}
 
       {/* 3. GŁÓWNY WIDOK: MASTER-DETAIL (Na telefonie lista lub detale, na desktopie split-screen) */}
-      <div className="flex-1 flex flex-col md:flex-row overflow-hidden relative">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row overflow-hidden relative">
         {/* LEWA KOLUMNA: KOLEJKA ZGŁOSZEŃ */}
         <aside
-          className={`w-full md:w-80 lg:w-96 border-r border-slate-800 flex flex-col shrink-0 bg-slate-900/40 ${
+          className={`w-full flex-1 min-h-0 md:flex-none md:w-80 lg:w-96 border-r border-slate-800 flex flex-col md:shrink-0 bg-slate-900/40 ${
             mobilePane === "queue" ? "flex" : "hidden md:flex"
           }`}
         >
@@ -695,7 +695,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {/* Lista zgłoszeń */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-800/70">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-slate-800/70">
             {isLoading ? (
               <div className="p-8 text-center text-slate-400 text-xs">
                 Wczytywanie listy...
@@ -816,7 +816,7 @@ export default function AdminDashboardPage() {
 
         {/* PRAWA KOLUMNA: SZCZEGÓŁY WYBRANEGO ZGŁOSZENIA */}
         <main
-          className={`flex-1 flex flex-col bg-slate-950 overflow-y-auto ${
+          className={`flex-1 min-h-0 flex flex-col bg-slate-950 overflow-y-auto overscroll-contain ${
             mobilePane === "detail" ? "flex" : "hidden md:flex"
           }`}
         >
@@ -985,7 +985,7 @@ export default function AdminDashboardPage() {
                     )}
                     <div className="mt-2.5 flex items-center justify-between gap-2">
                       <a
-                        href={`/?lat=${editLat}&lng=${editLng}`}
+                        href={`/app?lat=${editLat}&lng=${editLng}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label="Zobacz tę kopertę na mapie publicznej (otwiera w nowej karcie)"

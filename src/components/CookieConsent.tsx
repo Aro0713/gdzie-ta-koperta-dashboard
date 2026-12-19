@@ -2,10 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+import { GA_MEASUREMENT_ID } from "@/lib/analytics";
 
-const COOKIE_CONSENT_KEY = "gdzietakoperta.cookieConsent.v1";
-const COOKIE_POLICY_VERSION = "2026-05-05";
+export const COOKIE_CONSENT_KEY = "gdzietakoperta.cookieConsent.v1";
+export const COOKIE_POLICY_VERSION = "2026-12-19";
+export const COOKIE_CONSENT_RESET_EVENT = "gtk:cookie-consent-reset";
 
 type CookieConsentValue = {
   accepted: boolean;
@@ -13,57 +16,86 @@ type CookieConsentValue = {
   policyVersion: string;
 };
 
-function hasAcceptedCookiePolicy() {
+type ConsentStatus = "pending" | "accepted" | "rejected";
+
+function getCookieConsentStatus(): ConsentStatus {
   if (typeof window === "undefined") {
-    return false;
+    return "pending";
   }
 
   try {
     const raw = window.localStorage.getItem(COOKIE_CONSENT_KEY);
 
     if (!raw) {
-      return false;
+      return "pending";
     }
 
     const parsed = JSON.parse(raw) as Partial<CookieConsentValue>;
 
-    return (
-      parsed.accepted === true &&
-      parsed.policyVersion === COOKIE_POLICY_VERSION
-    );
+    if (parsed.policyVersion !== COOKIE_POLICY_VERSION) {
+      return "pending";
+    }
+
+    if (parsed.accepted === true) {
+      return "accepted";
+    }
+
+    if (parsed.accepted === false) {
+      return "rejected";
+    }
+
+    return "pending";
   } catch {
-    return false;
+    return "pending";
   }
 }
 
 export function CookieConsent() {
   const [hydrated, setHydrated] = useState(false);
-  const [accepted, setAccepted] = useState(false);
+  const [status, setStatus] = useState<ConsentStatus>("pending");
   const [confirmed, setConfirmed] = useState(false);
 
   useEffect(() => {
-    setAccepted(hasAcceptedCookiePolicy());
+    setStatus(getCookieConsentStatus());
     setHydrated(true);
+
+    const handleReset = () => {
+      setConfirmed(false);
+      setStatus("pending");
+    };
+
+    window.addEventListener(COOKIE_CONSENT_RESET_EVENT, handleReset);
+    return () => {
+      window.removeEventListener(COOKIE_CONSENT_RESET_EVENT, handleReset);
+    };
   }, []);
 
-  function acceptCookiePolicy() {
-    if (!confirmed) {
-      return;
-    }
-
+  function saveConsent(accepted: boolean) {
     try {
       const value: CookieConsentValue = {
-        accepted: true,
+        accepted,
         acceptedAt: new Date().toISOString(),
         policyVersion: COOKIE_POLICY_VERSION
       };
 
       window.localStorage.setItem(COOKIE_CONSENT_KEY, JSON.stringify(value));
     } catch {
-      // Jeżeli localStorage jest niedostępny, chowamy baner tylko w tej sesji.
+      // Jeżeli localStorage jest niedostępny, zapamiętujemy decyzję tylko w tej sesji.
     }
 
-    setAccepted(true);
+    setStatus(accepted ? "accepted" : "rejected");
+  }
+
+  function acceptCookiePolicy() {
+    if (!confirmed) {
+      return;
+    }
+
+    saveConsent(true);
+  }
+
+  function rejectAnalytics() {
+    saveConsent(false);
   }
 
   if (!hydrated) {
@@ -72,9 +104,26 @@ export function CookieConsent() {
 
   return (
     <>
-      {accepted ? <Analytics /> : null}
+      {status === "accepted" ? <Analytics /> : null}
+      {status === "accepted" && GA_MEASUREMENT_ID ? (
+        <>
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+            strategy="afterInteractive"
+          />
+          <Script id="google-analytics-init" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              window.gtag = gtag;
+              gtag('js', new Date());
+              gtag('config', '${GA_MEASUREMENT_ID}');
+            `}
+          </Script>
+        </>
+      ) : null}
 
-      {!accepted ? (
+      {status === "pending" ? (
         <section
           className="cookie-consent"
           role="dialog"
@@ -84,9 +133,10 @@ export function CookieConsent() {
           <div className="cookie-consent-copy">
             <strong>Cookies i dane lokalne</strong>
             <p>
-              Korzystamy z plików cookies oraz pamięci lokalnej przeglądarki do
-              działania serwisu, logowania przez OpenStreetMap i obsługi mapy.
-              Analityka zostanie uruchomiona dopiero po zatwierdzeniu.
+              Korzystamy z niezbędnych plików cookies oraz pamięci lokalnej
+              przeglądarki do działania mapy i logowania przez OpenStreetMap.
+              Analityka (Vercel Analytics, Google Analytics 4) zostanie
+              uruchomiona dopiero po wyrażeniu zgody.
             </p>
 
             <label className="cookie-consent-checkbox">
@@ -97,7 +147,7 @@ export function CookieConsent() {
               />
               <span>
                 Potwierdzam, że zapoznałem/am się z polityką cookies i
-                akceptuję jej zasady.
+                akceptuję uruchomienie analityki.
               </span>
             </label>
           </div>
@@ -106,6 +156,14 @@ export function CookieConsent() {
             <Link href="/polityka-cookies" className="ghost-button">
               Przeczytaj politykę
             </Link>
+
+            <button
+              type="button"
+              className="ghost-button"
+              onClick={rejectAnalytics}
+            >
+              Tylko niezbędne
+            </button>
 
             <button
               type="button"

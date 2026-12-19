@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { searchDestinations, type GeocodingResult } from "@/lib/photonGeocoding";
+import { trackEvent } from "@/lib/analytics";
 
 interface DestinationSearchProps {
   onSelectDestination: (dest: { lat: number; lng: number; name: string }) => void;
@@ -101,6 +102,10 @@ export function DestinationSearch({
     setIsLoading(false);
     setIsOpen(false);
     inputRef.current?.blur(); // Schowaj klawiaturę na telefonie
+
+    trackEvent("destination_search_select", {
+      query_length: query.trim().length,
+    });
 
     onSelectDestination({
       lat: item.lat,

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { trackEvent } from "@/lib/analytics";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -77,13 +78,21 @@ export function PwaInstallPrompt() {
 
   const handleInstallClick = async () => {
     if (deferredPrompt) {
+      trackEvent("pwa_install_click", { platform: "android_chrome" });
       await deferredPrompt.prompt();
       const choice = await deferredPrompt.userChoice;
+      trackEvent(
+        choice.outcome === "accepted"
+          ? "pwa_install_accepted"
+          : "pwa_install_dismissed",
+        { platform: choice.platform || "android_chrome" }
+      );
       if (choice.outcome === "accepted") {
         setIsDismissed(true);
       }
       setDeferredPrompt(null);
     } else if (isIos) {
+      trackEvent("pwa_install_click", { platform: "ios" });
       setShowIosGuide((prev) => !prev);
     }
   };

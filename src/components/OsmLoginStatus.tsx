@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 type MeResponse = {
   authenticated: boolean;
@@ -70,6 +71,7 @@ export function OsmLoginStatus({
       return (
         <a
           href={loginHref}
+          onClick={() => trackEvent("osm_login_click", { variant: "app" })}
           aria-label="Zaloguj się przez OpenStreetMap"
           title="Zaloguj przez konto OpenStreetMap"
           className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-200 hover:text-white font-semibold text-xs border border-slate-700 shadow-md backdrop-blur-md transition active:scale-95 focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:outline-none shrink-0"
@@ -80,7 +82,11 @@ export function OsmLoginStatus({
       );
     }
     return (
-      <a className="osm-login-button" href={loginHref}>
+      <a
+        className="osm-login-button"
+        href={loginHref}
+        onClick={() => trackEvent("osm_login_click", { variant: "header" })}
+      >
         Zaloguj OSM
       </a>
     );

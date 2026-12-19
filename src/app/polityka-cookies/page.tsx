@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { CookieConsentResetButton } from "@/components/CookieConsentResetButton";
 import { appConfig } from "@/lib/appConfig";
 
 export default function PolitykaCookiesPage() {
@@ -19,7 +20,7 @@ export default function PolitykaCookiesPage() {
       <section className="panel legal-panel">
         <div className="legal-content">
           <p>
-            <strong>Data ostatniej aktualizacji:</strong> 5 maja 2026 r.
+            <strong>Data ostatniej aktualizacji:</strong> 19 grudnia 2026 r.
           </p>
 
           <h2>1. Czym są pliki cookies?</h2>
@@ -49,9 +50,11 @@ export default function PolitykaCookiesPage() {
               OpenStreetMap.
             </li>
             <li>
-              <strong>Analityka techniczna</strong> — jeżeli jest włączona,
-              może służyć do podstawowego pomiaru działania serwisu, np. liczby
-              odwiedzin, błędów albo wydajności strony.
+              <strong>Analityka techniczna i statystyki ruchu</strong> — po
+              wyrażeniu zgody serwis korzysta z Vercel Analytics oraz Google
+              Analytics 4 w celu pomiaru odwiedzin, sposobu korzystania z mapy
+              (np. wyznaczania tras i zgłoszeń kopert) oraz poprawy
+              użyteczności serwisu.
             </li>
           </ul>
 
@@ -94,10 +97,21 @@ export default function PolitykaCookiesPage() {
 
           <h2>6. Analityka</h2>
           <p>
-            Jeżeli w serwisie włączona jest analityka, może ona służyć do
-            pomiaru działania strony i poprawiania jej użyteczności. Jeżeli
-            analityka wymaga zgody użytkownika, powinna być uruchamiana dopiero
-            po jej wyrażeniu.
+            Jeżeli użytkownik wyrazi na to zgodę, w serwisie uruchamiana jest
+            analityka: <strong>Vercel Analytics</strong> oraz{" "}
+            <strong>Google Analytics 4</strong> (dostarczane przez Google LLC),
+            służące do pomiaru odwiedzin, sposobu korzystania z mapy (np.
+            zgłoszeń kopert i wyznaczania tras) oraz poprawy użyteczności
+            strony.
+          </p>
+
+          <p>
+            Korzystanie z Google Analytics 4 może wiązać się z przekazywaniem
+            danych technicznych i analitycznych poza Europejski Obszar
+            Gospodarczy (EOG), w tym do USA, zgodnie z mechanizmami ochrony
+            danych stosowanymi przez Google LLC (m.in. EU-US Data Privacy
+            Framework oraz standardowe klauzule umowne). Analityka nie jest
+            uruchamiana przed wyrażeniem zgody przez użytkownika.
           </p>
 
           <h2>7. Zarządzanie cookies</h2>
@@ -124,8 +138,10 @@ export default function PolitykaCookiesPage() {
           <p>
             Jeżeli serwis wdroży mechanizm zgody na cookies, użytkownik
             powinien mieć możliwość jej wycofania równie łatwo, jak jej
-            udzielenia.
+            udzielenia. W każdej chwili możesz zmienić swoją decyzję poniżej:
           </p>
+
+          <CookieConsentResetButton />
 
           <h2>9. Zmiany polityki cookies</h2>
           <p>

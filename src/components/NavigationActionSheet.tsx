@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { getNavigationApps } from "@/lib/navigationDeepLinks";
 import { useSwipeDownDismiss } from "@/hooks/useSwipeDownDismiss";
+import { trackEvent } from "@/lib/analytics";
 
 export interface SpotDetail {
   id: string;
@@ -63,6 +64,9 @@ export function NavigationActionSheet({
     if (!spot || hasConfirmed) return;
     setHasConfirmed(true);
     setConfirmationsCount((prev) => prev + 1);
+    trackEvent("spot_confirm_present", {
+      spot_source: spot.source || "unknown",
+    });
     try {
       localStorage.setItem(`gtk_confirmed_${spot.id}`, "true");
     } catch {}
@@ -112,6 +116,9 @@ export function NavigationActionSheet({
 
   const handleNativeShare = async () => {
     if (typeof navigator !== "undefined" && navigator.share) {
+      trackEvent("spot_share", {
+        spot_source: spot.source || "unknown",
+      });
       try {
         await navigator.share({
           title: "Koperta dla osób z niepełnosprawnościami",
@@ -403,6 +410,13 @@ export function NavigationActionSheet({
               href={primaryApp.url}
               target="_blank"
               rel="noreferrer"
+              onClick={() =>
+                trackEvent("route_start", {
+                  nav_app: primaryApp.id,
+                  is_primary: true,
+                  spot_source: spot.source || "unknown",
+                })
+              }
               aria-label={`Uruchom nawigację do miejsca w aplikacji ${primaryApp.name}`}
               className="w-full py-3.5 px-5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow-lg shadow-sky-600/25 flex items-center justify-between transition transform active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
             >
@@ -428,6 +442,13 @@ export function NavigationActionSheet({
                     href={app.url}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={() =>
+                      trackEvent("route_start", {
+                        nav_app: app.id,
+                        is_primary: false,
+                        spot_source: spot.source || "unknown",
+                      })
+                    }
                     aria-label={`Otwórz nawigację w aplikacji ${app.name}`}
                     className="p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition text-center flex flex-col items-center justify-center gap-1 group shadow-sm focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:outline-none"
                   >
@@ -462,7 +483,12 @@ export function NavigationActionSheet({
             <span>Coś się nie zgadza?</span>
             <button
               type="button"
-              onClick={() => onReportIssue?.(spot)}
+              onClick={() => {
+                trackEvent("report_issue_open", {
+                  spot_source: spot.source || "unknown",
+                });
+                onReportIssue?.(spot);
+              }}
               aria-label="Zgłoś brak miejsca lub problem z tą kopertą"
               className="px-2.5 py-1.5 rounded-xl bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-semibold border border-slate-200 hover:border-amber-200 transition flex items-center gap-1.5 active:scale-95 focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:outline-none"
             >

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import type { SpotDetail } from "@/components/NavigationActionSheet";
+import { trackEvent } from "@/lib/analytics";
 
 interface GtkMapProps {
   center: [number, number];
@@ -597,6 +598,13 @@ export default function GtkMap({
           walkingPolyline.setTooltipContent(
             `<div class="gtk-walking-pill">🚶 <b>${dist} m</b> • ${dur} min ${mode}</div>`
           );
+
+          trackEvent("walking_route_calculated", {
+            distance_meters: dist,
+            duration_minutes: dur,
+            is_foot_routing: Boolean(data.isFootRouting),
+            spot_source: selectedSpot?.source || "unknown",
+          });
         }
       })
       .catch(() => {

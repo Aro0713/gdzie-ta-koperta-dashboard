@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { reverseGeocode } from "@/lib/photonGeocoding";
 import { compressImage } from "@/lib/imageCompression";
 import { useSwipeDownDismiss } from "@/hooks/useSwipeDownDismiss";
+import { trackEvent } from "@/lib/analytics";
 
 interface AddSpotModalProps {
   isOpen: boolean;
@@ -48,6 +49,9 @@ export function AddSpotModal({
 
   useEffect(() => {
     if (isOpen) {
+      trackEvent("add_spot_open", {
+        has_initial_coords: Boolean(initialCoords),
+      });
       const target = initialCoords || currentUserLocation;
       if (target) {
         setLat(String(target.lat.toFixed(6)));
@@ -129,12 +133,17 @@ export function AddSpotModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!lat || !lng) {
+      trackEvent("add_spot_error", { reason: "missing_coords" });
       setErrorMessage("Wskaż lokalizację na mapie lub kliknij 'Mój GPS'.");
       return;
     }
 
     setIsSubmitting(true);
     setErrorMessage(null);
+    trackEvent("add_spot_submit", {
+      has_photo: Boolean(photoFile),
+      slots_count: Number(slotsCount) || 1,
+    });
 
     try {
       const formData = new FormData();
@@ -156,6 +165,10 @@ export function AddSpotModal({
         throw new Error("Błąd podczas zapisywania zgłoszenia.");
       }
 
+      trackEvent("add_spot_success", {
+        has_photo: Boolean(photoFile),
+        slots_count: Number(slotsCount) || 1,
+      });
       setIsSuccess(true);
       setTimeout(() => {
         setIsSuccess(false);
@@ -163,6 +176,7 @@ export function AddSpotModal({
         onClose();
       }, 1500);
     } catch (err: any) {
+      trackEvent("add_spot_error", { reason: "submit_failed" });
       setErrorMessage(err.message || "Wystąpił błąd. Spróbuj ponownie.");
     } finally {
       setIsSubmitting(false);
